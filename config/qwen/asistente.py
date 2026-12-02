@@ -11,7 +11,7 @@ import unicodedata
 MODELO = "qwen3:8b"
 
 MEMORIA = Path(
-	"/etc/comportamiento/INSTRUCCIONES2.md"
+    "/etc/comportamiento/INSTRUCCIONES2.md"
 )
 
 TEMPERATURA = 0
@@ -24,21 +24,21 @@ MAX_TOKENS = 200
 
 def normalizar_texto(texto):
 
-	texto = texto.lower().strip()
+    texto = texto.lower().strip()
 
-	texto = unicodedata.normalize("NFD", texto)
+    texto = unicodedata.normalize("NFD", texto)
 
-	texto = "".join(
-    	caracter
-    	for caracter in texto
-    	if unicodedata.category(caracter) != "Mn"
-	)
+    texto = "".join(
+        caracter
+        for caracter in texto
+        if unicodedata.category(caracter) != "Mn"
+    )
 
-	texto = re.sub(r"[¿?¡!.,;:]", "", texto)
+    texto = re.sub(r"[¿?¡!.,;:]", "", texto)
 
-	texto = re.sub(r"\s+", " ", texto)
+    texto = re.sub(r"\s+", " ", texto)
 
-	return texto.strip()
+    return texto.strip()
 
 
 # ==========================================
@@ -47,31 +47,31 @@ def normalizar_texto(texto):
 
 def es_solo_saludo(frase):
 
-	texto = normalizar_texto(frase)
+    texto = normalizar_texto(frase)
 
-	saludos = [
-    	"hola",
-    	"hola hola",
-    	"buenos dias",
-    	"buenas tardes",
-    	"buenas noches",
-    	"buenas",
-    	"muy buenas",
-    	"hey",
-    	"ey",
-    	"buen dia",
-    	"que tal",
-    	"como estas",
-    	"hasta luego",
-    	"hasta pronto",
-    	"adios",
-    	"chao",
-    	"muchas gracias",
-    	"gracias",
-    	"vale gracias"
-	]
+    saludos = [
+        "hola",
+        "hola hola",
+        "buenos dias",
+        "buenas tardes",
+        "buenas noches",
+        "buenas",
+        "muy buenas",
+        "hey",
+        "ey",
+        "buen dia",
+        "que tal",
+        "como estas",
+        "hasta luego",
+        "hasta pronto",
+        "adios",
+        "chao",
+        "muchas gracias",
+        "gracias",
+        "vale gracias"
+    ]
 
-	return texto in saludos
+    return texto in saludos
 
 
 # ==========================================
@@ -80,15 +80,15 @@ def es_solo_saludo(frase):
 
 def cargar_instrucciones():
 
-	if not MEMORIA.exists():
+    if not MEMORIA.exists():
 
-    	raise FileNotFoundError(
-        	f"No se encuentra el documento: {MEMORIA}"
-    	)
+        raise FileNotFoundError(
+            f"No se encuentra el documento: {MEMORIA}"
+        )
 
-	return MEMORIA.read_text(
-    	encoding="utf-8"
-	)
+    return MEMORIA.read_text(
+        encoding="utf-8"
+    )
 
 
 # ==========================================
@@ -97,94 +97,94 @@ def cargar_instrucciones():
 
 def reestructurar_frase(frase):
 
-	# Comprobar entrada vacía
+    # Comprobar entrada vacía
 
-	if not frase or not frase.strip():
+    if not frase or not frase.strip():
 
-    	return "NO_RECONOCIDA"
+        return "NO_RECONOCIDA"
 
-	# Detectar saludos sin intención comercial
+    # Detectar saludos sin intención comercial
 
-	if es_solo_saludo(frase):
+    if es_solo_saludo(frase):
 
-    	print("[INFO] Saludo sin intención comercial.")
+        print("[INFO] Saludo sin intención comercial.")
 
-    	return "NO_RECONOCIDA"
+        return "NO_RECONOCIDA"
 
-	# Cargar instrucciones
+    # Cargar instrucciones
 
-	instrucciones = cargar_instrucciones()
+    instrucciones = cargar_instrucciones()
 
-	# Consultar Qwen
+    # Consultar Qwen
 
-	respuesta = chat(
+    respuesta = chat(
 
-    	model=MODELO,
+        model=MODELO,
 
-    	messages=[
+        messages=[
 
-        	{
-            	"role": "system",
-            	"content": instrucciones
-        	},
+            {
+                "role": "system",
+                "content": instrucciones
+            },
 
-        	{
-            	"role": "user",
-            	"content": (
-                	"Reestructura semánticamente la siguiente "
-                	"transcripción telefónica.\n\n"
+            {
+                "role": "user",
+                "content": (
+                    "Reestructura semánticamente la siguiente "
+                    "transcripción telefónica.\n\n"
 
-                	"Identifica la intención principal del interlocutor. "
+                    "Identifica la intención principal del interlocutor. "
 
-                	"Ignora saludos, despedidas, muletillas y expresiones "
-                	"de cortesía cuando no aporten información relevante. "
+                    "Ignora saludos, despedidas, muletillas y expresiones "
+                    "de cortesía cuando no aporten información relevante. "
 
-                	"Corrige errores evidentes de transcripción "
-                	"sin inventar información. "
+                    "Corrige errores evidentes de transcripción "
+                    "sin inventar información. "
 
-                	"Devuelve exclusivamente la frase normalizada.\n\n"
+                    "Devuelve exclusivamente la frase normalizada.\n\n"
 
-                	"<TRANSCRIPCION>\n"
-                	+ frase.strip()
-                	+ "\n</TRANSCRIPCION>"
-            	)
-        	}
+                    "<TRANSCRIPCION>\n"
+                    + frase.strip()
+                    + "\n</TRANSCRIPCION>"
+                )
+            }
 
-    	],
+        ],
 
-    	think=False,
+        think=False,
 
-    	stream=False,
+        stream=False,
 
-    	options={
+        options={
 
-        	"temperature": TEMPERATURA,
+            "temperature": TEMPERATURA,
 
-        	"num_predict": MAX_TOKENS
+            "num_predict": MAX_TOKENS
 
-    	}
+        }
 
-	)
+    )
 
-	# Recuperar respuesta
+    # Recuperar respuesta
 
-	resultado = respuesta.message.content
+    resultado = respuesta.message.content
 
-	# Depuración
+    # Depuración
 
-	print("\nDEBUG QWEN:", repr(resultado))
+    print("\nDEBUG QWEN:", repr(resultado))
 
-	# Comprobar respuesta vacía
+    # Comprobar respuesta vacía
 
-	if not resultado or not resultado.strip():
+    if not resultado or not resultado.strip():
 
-    	print("[ERROR] Qwen ha devuelto una respuesta vacía.")
+        print("[ERROR] Qwen ha devuelto una respuesta vacía.")
 
-    	return "NO_RECONOCIDA"
+        return "NO_RECONOCIDA"
 
-	# Devolver resultado normalizado
+    # Devolver resultado normalizado
 
-	return resultado.strip()
+    return resultado.strip()
 
 
 # ==========================================
@@ -193,41 +193,41 @@ def reestructurar_frase(frase):
 
 if __name__ == "__main__":
 
-	print("=" * 50)
+    print("=" * 50)
 
-	print("ASISTENTE DE REESTRUCTURACIÓN SEMÁNTICA")
+    print("ASISTENTE DE REESTRUCTURACIÓN SEMÁNTICA")
 
-	print("=" * 50)
+    print("=" * 50)
 
-	print(f"Modelo: {MODELO}")
+    print(f"Modelo: {MODELO}")
 
-	print("Escribe 'salir' para terminar.")
+    print("Escribe 'salir' para terminar.")
 
-	print("-" * 50)
+    print("-" * 50)
 
-	while True:
+    while True:
 
-    	try:
+        try:
 
-        	frase = input("\nTranscripción: ").strip()
+            frase = input("\nTranscripción: ").strip()
 
-        	if frase.lower() == "salir":
+            if frase.lower() == "salir":
 
-            	print("\nCerrando asistente...")
+                print("\nCerrando asistente...")
 
-            	break
+                break
 
-        	resultado = reestructurar_frase(frase)
+            resultado = reestructurar_frase(frase)
 
-        	print("\nFrase reestructurada:", resultado)
+            print("\nFrase reestructurada:", resultado)
 
-    	except KeyboardInterrupt:
+        except KeyboardInterrupt:
 
-        	print("\nCerrando asistente...")
+            print("\nCerrando asistente...")
 
-        	break
+            break
 
-    	except Exception as error:
+        except Exception as error:
 
-        	print("\n[ERROR]", error)
+            print("\n[ERROR]", error)
 
