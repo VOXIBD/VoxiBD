@@ -11,7 +11,7 @@ import unicodedata
 MODELO = "qwen3:8b"
 
 MEMORIA = Path(
-    "/etc/comportamiento/INSTRUCCIONES2.md"
+    "/etc/QwenMain/Security/INSTRUCCIONES2.md"
 )
 
 TEMPERATURA = 0
