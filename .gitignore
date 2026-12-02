@@ -20,7 +20,6 @@ credentials/
 logs/
 
 # Grabaciones de llamadas
-*.wav
 *.mp3
 *.ogg
 
