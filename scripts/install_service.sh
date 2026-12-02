@@ -4,8 +4,8 @@ sudo cp /home/usuario/VoxiBD/config/service/transcripcion-voxibd.service /etc/sy
 
 sudo systemctl daemon-reload
 
-sudo systemctl enable voxibd.service
+sudo systemctl enable transcripcion-voxibd.service
 
-sudo systemctl start voxibd.service
+sudo systemctl start transcripcion-voxibd.service
 
 echo "Servicio transcripcion instalado".
