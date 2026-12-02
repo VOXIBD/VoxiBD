@@ -51,9 +51,9 @@ ollama pull qwen3:8b
 
 #Repositorio script "asistente.py"
 mkdir -p /etc/QwenMain
-cp /home/usuario/VoxiBD/asistente.py /etc/QwenMain/
+cp /home/usuario/VoxiBD/config/qwen/asistente.py /etc/QwenMain/
 mkdir -p /etc/QwenMain/Security
-cp /home/usuario/VoxiBD/INSTRUCCIONES2.md /etc/QwenMain/Security
+cp /home/usuario/VoxiBD/config/qwen/INSTRUCCIONES2.md /etc/QwenMain/Security
 
 
 #Crear entorno virtual e instalar libreria Ollama
