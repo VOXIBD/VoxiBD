@@ -1,0 +1,11 @@
+[Unit]
+Description=Ejecutar script para transcribir las llamadas
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /home/usuario/VoxiBD/scripts/transcribir_grabaciones.py
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi.user.target
