@@ -1,27 +1,28 @@
 #!/usr/bin/env python3
-"""Transcribe las grabaciones WAV nuevas de Asterisk con whisper.cpp.
+"""
+Transcribe las grabaciones WAV nuevas de Asterisk con whisper.cpp.
 
 Uso:
     sudo python3 scripts/transcribir_grabaciones.py          # vigila en bucle
-    sudo python3 scripts/transcribir_grabaciones.py --once   # procesa y sale
+    sudo python3 scripts/transcribir_grabaciones.py --once   # realiza el script una única vez
 
 Por cada archivo .wav se genera un .txt con el mismo nombre. Los WAV que ya
 tienen su .txt se ignoran, por lo que no se transcriben dos veces.
 """
 
-import argparse
-import os
-import shutil
-import subprocess
-import sys
-import tempfile
-import time
-from pathlib import Path
+import argparse # procesa opciones
+import os # realizar operaciones del sistema
+import shutil # realizar operaciones sobre archivos
+import subprocess # ejecutar procesos externos (FFmpeg/Whisper)
+import sys # enviar errores
+import tempfile # crear archivos temporales
+import time # Ver antiguedad de los archivos
+from pathlib import Path # facilita trabajar con rutas
 
-MONITOR_DIR = Path("/var/spool/asterisk/monitor")
-WHISPER_BIN = Path("/etc/whisper/whisper.cpp/build/bin/whisper-cli")
-WHISPER_MODEL = Path("/etc/whisper/whisper.cpp/models/ggml-small.bin")
-FFMPEG_BIN = Path(shutil.which("ffmpeg") or "/usr/bin/ffmpeg")
+MONITOR_DIR = Path("/var/spool/asterisk/monitor") # Ruta de grabaciones
+WHISPER_BIN = Path("/etc/whisper/whisper.cpp/build/bin/whisper-cli") # Ruta del ejecutable
+WHISPER_MODEL = Path("/etc/whisper/whisper.cpp/models/ggml-small.bin") # Ruta del modelo de Whisper
+FFMPEG_BIN = Path(shutil.which("ffmpeg") or "/usr/bin/ffmpeg") # Ruta de FFmpeg
 
 
 def ruta_txt(wav: Path, salida: Path | None) -> Path:
@@ -30,26 +31,27 @@ def ruta_txt(wav: Path, salida: Path | None) -> Path:
         return wav.with_suffix(".txt")
     return salida / (wav.stem + ".txt")
 
-
 def transcribir(wav: Path, args) -> bool:
     txt = ruta_txt(wav, args.salida)
 
+    # Si el txt ya existe no lo transcribe
     if txt.exists():
         return False
 
     # Evita procesar un WAV que Asterisk todavía está escribiendo.
+    # Comprueba cuando se modifico por última vez para saber si Asterisk está modificando
     if time.time() - wav.stat().st_mtime < args.espera:
         return False
 
     txt.parent.mkdir(parents=True, exist_ok=True)
     base = txt.with_suffix("")
 
-    # Asterisk graba WAV de 8 kHz; whisper.cpp de esta instalación no los lee
-    # directamente, así que se convierte una copia temporal a 16 kHz mono.
+    # Crea un archivo temporal para pasarlo a 16kHz mono, lo ideal para Whisper.cpp
     fd, nombre_temporal = tempfile.mkstemp(prefix="voxibd-", suffix=".wav")
     os.close(fd)
     temporal = Path(nombre_temporal)
 
+    # Utiliza FFmpeg para transformar el WAV temporal a 16kHz
     try:
         conversion = subprocess.run(
             [str(args.ffmpeg), "-y", "-loglevel", "error", "-i", str(wav),
