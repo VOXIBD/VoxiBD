@@ -51,7 +51,7 @@ def transcribir(wav: Path, args) -> bool:
     os.close(fd)
     temporal = Path(nombre_temporal)
 
-    # Utiliza FFmpeg para transformar el WAV temporal a 16kHz
+    # Utiliza FFmpeg para transformar el WAV temporal a 16kHz, en caso de que haya un error se notifica en terminal
     try:
         conversion = subprocess.run(
             [str(args.ffmpeg), "-y", "-loglevel", "error", "-i", str(wav),
@@ -61,7 +61,7 @@ def transcribir(wav: Path, args) -> bool:
         if conversion.returncode != 0:
             print(f"ERROR al convertir {wav.name}: {conversion.stderr.strip()}", file=sys.stderr, flush=True)
             return False
-
+    # Se transcripbe con Whisper.cpp
         comando = [
             str(args.whisper),
             "-m", str(args.modelo),
@@ -84,12 +84,14 @@ def transcribir(wav: Path, args) -> bool:
             print(f"ERROR: whisper.cpp no generó {txt}", file=sys.stderr, flush=True)
             return False
 
+        # Confirma que la transcripción se ha generado correctamente
+        # Se elimina el archivo temporal, tanto si hay exito como si hay error
         print(f"OK -> {txt}", flush=True)
         return True
     finally:
         temporal.unlink(missing_ok=True)
 
-
+# Muestra la cantidad de transcripciones procesadas
 def procesar_pendientes(args) -> int:
     total = 0
     for wav in sorted(args.directorio.glob("*.wav"), key=lambda p: p.stat().st_mtime):
@@ -97,7 +99,7 @@ def procesar_pendientes(args) -> int:
             total += 1
     return total
 
-
+# Programa principal, declara todas las opciones disponibles, verifica que existan whisper y ffmpeg
 def main() -> int:
     parser = argparse.ArgumentParser(description="Transcribe grabaciones WAV de Asterisk con whisper.cpp")
     parser.add_argument("--once", action="store_true", help="procesa las grabaciones pendientes y termina")
