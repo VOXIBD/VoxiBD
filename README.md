@@ -88,17 +88,17 @@ La solución separa cada etapa del flujo para facilitar el mantenimiento, la sus
 ```text
 .
 ├── config/
-│   ├── asterisk/          Configuración de Asterisk
-│   ├── qwen/              Modelo de normalización semántica
-│   └── service/           Unidad systemd del servicio de transcripción
+│   ├── asterisk/                          Configuración de Asterisk
+│   ├── qwen/                              Modelo de normalización semántica
+│   └── service/                           Unidad systemd del servicio de transcripción
 ├── scripts/
-│   ├── install.sh         Instalación inicial del entorno
-│   ├── transcribir_grabaciones.py
-│   ├── deploy-asterisk-config.sh
-│   ├── deploy-qwen-config.sh
-│   └── install_service.sh
+│   ├── install.sh                         Instalación inicial del entorno
+│   ├── transcribir_grabaciones.py         Script para realizar transcripciones
+│   ├── deploy-asterisk-config.sh          Script para desplegar la configuración del proyecto a Asterisk
+│   ├── deploy-qwen-config.sh              Script para desplegar la configuración del proyecto a Qwen3 8B
+│   └── install_service.sh                 Instalación del servicio de transcripción
 └── tests/
-    └── mensaje.wav        Archivo de ejemplo para pruebas
+    └── mensaje.wav                        Archivo de ejemplo para pruebas
 ```
 
 ## Requisitos
