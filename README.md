@@ -76,7 +76,7 @@ La solución separa cada etapa del flujo para facilitar el mantenimiento, la sus
 | Python 3 | Coordinación de archivos, transcripciones y procesamiento de mensajes |
 | Whisper.cpp | Conversión de voz a texto |
 | FFmpeg | Conversión de las grabaciones a formato mono PCM de 16 kHz |
-| Expresiones regulares | Identificación rápida de intenciones conocidas |
+| RegEx | Identificación rápida de intenciones conocidas |
 | [Qwen3 8B](https://ollama.com/library/qwen3) | Interpretación semántica y normalización de solicitudes |
 | [Ollama](https://ollama.com/) | Ejecución local del modelo de lenguaje |
 | PostgreSQL | Almacenamiento y ejecución de operaciones |
@@ -132,7 +132,7 @@ Instalar las dependencias principales:
 sudo ./scripts/install.sh
 ```
 
-Aplicar la configuración de Asterisk:
+Aplicar la configuración:
 
 ```bash
 sudo ./scripts/deploy-asterisk-config.sh
@@ -143,8 +143,6 @@ Instalar el servicio de transcripción:
 ```bash
 sudo ./scripts/install_service.sh
 ```
-
-El script de instalación principal puede crear servicios, copiar archivos y descargar modelos. Se recomienda ejecutarlo únicamente en una máquina de laboratorio o con una configuración de pruebas hasta validar cada etapa.
 
 ## Uso
 
@@ -176,23 +174,8 @@ Las transcripciones se generan junto al archivo de audio, salvo que se indique u
 
 - El procesamiento local de IA requiere recursos que pueden limitar el número de llamadas simultáneas.
 - La calidad de la transcripción depende del ruido ambiental, la pronunciación y la calidad del audio.
-- Las expresiones regulares tienen alcance limitado y no pueden cubrir todas las formas de expresar una solicitud.
+- Las expresiones regulares tienen alcance limitado y no pueden cubrir todas las formas de expresar una solicitud, aunque la IA ayuda con este problema.
 - El proyecto se encuentra en desarrollo y varias capacidades previstas todavía requieren integración y pruebas.
-- Las rutas utilizadas por los scripts deben adaptarse al usuario y al directorio real de instalación.
-
-## Hoja de ruta
-
-- [ ] Completar la integración entre transcripción, identificación de intención y base de datos.
-- [ ] Incorporar validación y control de permisos para las operaciones SQL.
-- [ ] Añadir registro de llamadas y resultados.
-- [ ] Desarrollar una interfaz web para consultar el historial de operaciones.
-- [ ] Crear un panel de administración para gestionar configuración y guiones.
-- [ ] Implementar autenticación mediante número de teléfono y código temporal.
-- [ ] Incorporar sesiones basadas en tokens.
-- [ ] Añadir pruebas unitarias, funcionales, de carga y seguridad.
-- [ ] Documentar un procedimiento de despliegue reproducible.
-
-Las funciones de autenticación y gestión de sesiones no forman parte del MVP inicial.
 
 ## Equipo
 
