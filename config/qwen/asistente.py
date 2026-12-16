@@ -14,6 +14,10 @@ MEMORIA = Path(
     "/etc/QwenMain/Security/INSTRUCCIONES2.md"
 )
 
+# Si se ejecuta desde el repositorio, utilizar las instrucciones locales.
+if not MEMORIA.exists():
+    MEMORIA = Path(__file__).with_name("INSTRUCCIONES2.md")
+
 TEMPERATURA = 0
 MAX_TOKENS = 200
 
